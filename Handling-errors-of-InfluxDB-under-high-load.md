@@ -49,10 +49,10 @@ These timeouts can't be configured right now.
 
 ## Benchmarking tool
 
-Benchmarking tool listens for error messages from the server and slows down when certain errors from the server are
-reported:
+There is benchmarking tool used for measure InfluxDB performace. It's behavior should be in sync how clients behave so that the results can be reproduce in real world.
+Benchmarking tool listens for error messages from the server and slows down when certain errors from the server are reported:
 
-    * engine: cache maximum memory size exceeded
+        * engine: cache maximum memory size exceeded
 	* write failed: hinted handoff queue not empty
 	* write failed: read message type: read tcp
 	* i/o timeout
