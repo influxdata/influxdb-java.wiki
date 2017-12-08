@@ -1,3 +1,5 @@
+When influxdb load reaches its limits it starts producing various error states that signal the client to back off and retry when the load gets lower. This is common for clusters where nobody wants to pay for unused cluster nodes.
+
 ## Telegraf Implementation Status
 
 Telegraf is retrying to write failed measurements until these are written. There is no limit on number of retries. See the line 126 below:
