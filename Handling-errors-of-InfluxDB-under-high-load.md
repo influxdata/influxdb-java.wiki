@@ -8,8 +8,7 @@ Telegraf is checking specific errors from influx db so that measurement writes t
 
 https://github.com/influxdata/telegraf/blob/master/plugins/outputs/influxdb/influxdb.go
 
-There is a limit on the buffer of failed writes (10000 entries by default). Additional failed writes replace the oldest entries in it when it
-gets filled.
+There is a limit on the buffer of failed writes (10000 entries by default). Additional failed writes replace the oldest entries in it when it gets filled.
 
 As shown here default client http timeout for Telegraf is 5 seconds, see below:
 
@@ -21,8 +20,7 @@ https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clie
 
 ### Write interval Jitter
 
-Telegraf implements variable flush interval on internal buffers so that the load of multiple nodes gets spreaded over time and
-there are no repeated spikes when multiple clients get synchronized.
+Telegraf implements variable flush interval on internal buffers so that the load of multiple nodes gets spreaded over time and there are no repeated spikes when multiple clients get synchronized writing batches to InfluxDB.
 
 
 ### cache-max-memory-size
