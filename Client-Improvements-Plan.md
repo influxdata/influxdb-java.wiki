@@ -40,7 +40,7 @@ List<Cpu> cpuList = resultMapper.toPOJO(queryResult, Cpu.class);
    Iterator<Cpu> cpus=influxDB.query(new Query("SELECT * FROM cpu", dbName, Cpu.class));
 ```
 
-This mechanism works nicely also with chunking.
+This mechanism works nicely also with chunking. The returned iterator could be also replaced by a lazy initialized List.
 
 ## Missing serialization of Java objects to data points
 
@@ -115,8 +115,11 @@ This is also related to the error handling problem since we need to signal error
 correctly in the async scenario. 
 We don't want to introduce new API that would be changed after fixing the problem below.
 
-Currently asynchronous processing is available for certaing use cases. For example when
+Currently asynchronous processing is available for certain use cases. For example when
 writing data points you have to explicitly enable batching to get async behavior.
+
+There was a couple issues reported where users were confused (their fault) and couldn't 
+recognize that the API can be used asynchronously already.
 
 ### Solution
 
