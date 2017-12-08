@@ -1,5 +1,3 @@
-# Retry/timeout of writes when InfluxDB is under hight load
-
 ## Telegraf Implementation Status
 
 Telegraf is retrying to write failed measurements until these are written. There is no limit on number of retries. See the line 126 below:
