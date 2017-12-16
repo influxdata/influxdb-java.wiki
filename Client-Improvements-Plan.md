@@ -1,8 +1,8 @@
 This is a list of improvements that could form the next major relase of the InfluxDb java client.
 
-# Serialization of data points to/from java objects
+# 1. Serialization of data points to/from java objects
 
-## Nice deserialization API, efficiency
+## 1.1. Nice deserialization API, efficiency
 
 It is a best practice in java world to represent data as objects. The current library
 provides capability to serialize query results to java beans:
@@ -42,7 +42,7 @@ List<Cpu> cpuList = resultMapper.toPOJO(queryResult, Cpu.class);
 
 This mechanism works nicely also with chunking. The returned iterator could be also replaced by a lazy initialized List.
 
-## Missing serialization of Java objects to data points
+## 1.2. Missing serialization of Java objects to data points
 
 To write a data point  you need to serialize it as follows:
 ```
@@ -78,7 +78,7 @@ influxDB.write(dbName, rpName, cpu);
 
 ```
 
-## Schema validation
+## 1.3. Schema validation
 
 ```java
 Point point = Point.measurement("disk")
@@ -105,7 +105,7 @@ client has solved this:
 https://node-influx.github.io/class/src/index.js%7EInfluxDB.html
 
 
-# Asynchronous API
+# 2. Asynchronous API
 
 There is a request to provide async API for the client.
 
@@ -121,18 +121,18 @@ writing data points you have to explicitly enable batching to get async behavior
 There was a couple issues reported where users were confused (their fault) and couldn't 
 recognize that the API can be used asynchronously already.
 
-### Solution
+## Solution
 
 Provide asynchronous (callback based) method for missing use cases.
 
-# Handling of errors 
+# 3. Handling of errors 
 
 The error handling of the library is very basic - it just detects errors based on
 non-2xx error code returned by influx DB. No further analysis of the error information
 contained in the response is performed.
 
 
-## Client vs. Server Error distinction
+## 3.1. Client vs. Server Error distinction
 
 There is already a request to make distinction between errors caused by the client
 (http status 4xx) and server failures (http staus 5xx)
@@ -149,7 +149,7 @@ Also 4xx status codes we would parse the JSON delivered and provide correct
 error message sent by Influx as the InfluxDBException message property.
 
 
-## Partial writes
+## 3.2. Partial writes
 
 The current client doesn't expect there might be partial writes. The client should get 
 error information only for the data points that failed to be written. This applies
@@ -160,7 +160,7 @@ when the batching mode is used.
 As mentioned in the previous section we would provide additional method on the exception
 object to return information about data point that failed to be written.
 
-## Handling of partially completed writes into multi-node cluster
+## 3.3. Handling of partially completed writes into multi-node cluster
 
 Recently it has been resolved the problem of setting the consistency level setting:
 
@@ -169,7 +169,7 @@ https://github.com/influxdata/influxdb-java/pull/385
 However, there still a problem of propagating the detailed error information to the client.
 
 
-## Batch Processing Issues
+## 3.4. Batch Processing Issues
 
 There was a request to handle errors during batch writes (and it has been fulfilled), however 
 the solution using BiConsumer interface is not very nice and should be reworked so that it 
@@ -183,7 +183,7 @@ Related information:
 https://github.com/influxdata/influxdb-java/pull/319
 https://github.com/influxdata/influxdb-java/issues/381
 
-## Error signalling for chunked query responses
+## 3.5. Error signalling for chunked query responses
 
 Current interface doesn't force the user to handle/catch errors that happen when evaluating
 chunked query responses.
@@ -191,7 +191,7 @@ chunked query responses.
 The documentation even shows an example where error handling is completely missing.
 
 
-# Cleanup of API write methods
+# 4. Cleanup of API write methods
 
 All the improvements above will have impact on the API, especially write methods. Therefore
 we should avoid having too many of them and we want them to behave predictable.
@@ -202,6 +202,3 @@ some of the existing methods we we see these are no londer necessary.
 We would also fix the following issue:
 
 https://github.com/influxdata/influxdb-java/issues/378
-
-
-
