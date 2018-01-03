@@ -20,13 +20,21 @@ and
 
 https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clienttimeouts
 
+## Features that support client robustness
+
 ### Write interval Jitter
 
 Telegraf implements variable flush interval on internal buffers so that a load of multiple nodes gets spread over time and there are no repeated spikes when multiple clients get synchronized write batches to InfluxDB at the same time.
 
 This feature has been implemented in the branch feature/batching-interval-jitter. Not yet merged in master.
 
-### cache-max-memory-size
+### Retry writes on errors
+
+Telegraf is retrying writes on certain types of failures.
+
+### Retry worth errors
+
+#### cache-max-memory-size
 
 InfluxDB maintains a cache on input (configured by cache-max-memory-size CMD option). When the limit is reached
 InfluxDB rejects further writes with message:
@@ -47,31 +55,31 @@ Content-Length: 87
 
 It makes sense to retry the request when the cache gets emptied.
 
-## Non-recoverable / informational errors
+### Non-recoverable / informational errors
 
 Here is a list of errors returned by InfluxDB for which it doesn't make sense to retry the write. (Because the points were already written or the repeated write would fail again).
 
-### 'field type conflict'
+#### 'field type conflict'
 
 conflicting types will get stuck in the buffer forever.
 
-### 'points beyond retention policy' 
+#### 'points beyond retention policy' 
 
 This error is indicates the point is older than the
 retention policy permits, and is probably not a cause for
 concern.  Retrying will not help unless the retention
 policy is modified.
 
-### 'unable to parse'
+#### 'unable to parse'
 
 This error indicates a bug in the client or InfluxDB parsing
 of line protocol.  Retries will not be successful.
 
-### 'hinted handoff queue not empty'
+#### 'hinted handoff queue not empty'
 
 This is just an informational message
 
-## Influx DB Java
+## Influx DB Java implementation status
 
 Uses default retrofit timeouts:
 
@@ -85,7 +93,7 @@ These timeouts can't be configured right now.
 ### No flush interval jittering
 ### No retry on backoff messages
 
-## Benchmarking tool
+## Benchmarking tool implementation status
 
 There is benchmarking tool used for measure InfluxDB performace. It's behavior should be in sync how clients behave so that the results can be reproduce in real world.
 Benchmarking tool listens for error messages from the server and slows down when certain errors from the server are reported:
