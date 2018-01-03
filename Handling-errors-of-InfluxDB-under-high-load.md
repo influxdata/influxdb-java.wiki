@@ -22,14 +22,29 @@ https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clie
 
 ### Write interval Jitter
 
-Telegraf implements variable flush interval on internal buffers so that the load of multiple nodes gets spreaded over time and there are no repeated spikes when multiple clients get synchronized writing batches to InfluxDB.
+Telegraf implements variable flush interval on internal buffers so that a load of multiple nodes gets spread over time and there are no repeated spikes when multiple clients get synchronized write batches to InfluxDB at the same time.
 
+This feature has been implemented in the branch feature/batching-interval-jitter. Not yet merged in master.
 
 ### cache-max-memory-size
 
 InfluxDB maintains a cache on input (configured by cache-max-memory-size CMD option). When the limit is reached
 InfluxDB rejects further writes with message:
 ("cache-max-memory-size exceeded: (%d/%d)", n, limit)
+
+This is how the response look like (InfluxDB configuration parameter cache-max-memory-size = 104)
+```
+HTTP/1.1 500 Internal Server Error
+Content-Encoding: gzip
+Content-Type: application/json
+Request-Id: 582b0222-f064-11e7-801f-000000000000
+X-Influxdb-Version: 1.2.2
+Date: Wed, 03 Jan 2018 08:59:02 GMT
+Content-Length: 87
+
+{"error":"engine: cache-max-memory-size exceeded: (1440/104)"}
+
+It makes sense to retry the request when the cache gets emptied.
 
 ## Influx DB Java
 
