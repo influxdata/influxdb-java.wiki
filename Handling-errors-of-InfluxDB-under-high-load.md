@@ -47,6 +47,30 @@ Content-Length: 87
 
 It makes sense to retry the request when the cache gets emptied.
 
+## Non-recoverable / informational errors
+
+Here is a list of errors returned by InfluxDB for which it doesn't make sense to retry the write. (Because the points were already written or the repeated write would fail again).
+
+### 'field type conflict'
+
+conflicting types will get stuck in the buffer forever.
+
+### 'points beyond retention policy' 
+
+This error is indicates the point is older than the
+retention policy permits, and is probably not a cause for
+concern.  Retrying will not help unless the retention
+policy is modified.
+
+### 'unable to parse'
+
+This error indicates a bug in the client or InfluxDB parsing
+of line protocol.  Retries will not be successful.
+
+### 'hinted handoff queue not empty'
+
+This is just an informational message
+
 ## Influx DB Java
 
 Uses default retrofit timeouts:
