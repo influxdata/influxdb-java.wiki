@@ -1,25 +1,5 @@
 When influxdb load reaches its limits it starts producing various error states that signal the client to back off and retry when the load gets lower. This is common for clusters where nobody wants to pay for unused cluster nodes.
 
-## Telegraf Implementation Status
-
-Telegraf is retrying to write failed measurements until these are written. There is no limit on number of retries. See the line 126 below:
-
-https://github.com/influxdata/telegraf/blob/master/internal/models/running_output.go/#L126
-
-Telegraf is checking specific errors from influx db so that measurement writes that can't be fixed by retrying aren't written over and over.
-
-https://github.com/influxdata/telegraf/blob/master/plugins/outputs/influxdb/influxdb.go
-
-There is a limit on the buffer of failed writes (10000 entries by default). Additional failed writes replace the oldest entries in it when it gets filled.
-
-As shown here default client http timeout for Telegraf is 5 seconds, see below:
-
-https://github.com/influxdata/telegraf/blob/master/plugins/outputs/influxdb/client/http.go
-
-and
-
-https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clienttimeouts
-
 ## Features that support client robustness
 
 ### Write interval Jitter
@@ -27,6 +7,10 @@ https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clie
 Telegraf implements variable flush interval on internal buffers so that a load of multiple nodes gets spread over time and there are no repeated spikes when multiple clients get synchronized write batches to InfluxDB at the same time.
 
 This feature has been implemented in the branch feature/batching-interval-jitter. Not yet merged in master.
+
+### Well configured connection timeouts
+
+There should be a configurable connection timeout - by default, the write to influx should not take more than 5s with default batch size (1000)
 
 ### Retry writes on errors
 
@@ -78,6 +62,26 @@ of line protocol.  Retries will not be successful.
 #### 'hinted handoff queue not empty'
 
 This is just an informational message
+
+## Telegraf Implementation Status
+
+Telegraf is retrying to write failed measurements until these are written. There is no limit on number of retries. See the line 126 below:
+
+https://github.com/influxdata/telegraf/blob/master/internal/models/running_output.go/#L126
+
+Telegraf is checking specific errors from influx db so that measurement writes that can't be fixed by retrying aren't written over and over.
+
+https://github.com/influxdata/telegraf/blob/master/plugins/outputs/influxdb/influxdb.go
+
+There is a limit on the buffer of failed writes (10000 entries by default). Additional failed writes replace the oldest entries in it when it gets filled.
+
+As shown here default client http timeout for Telegraf is 5 seconds, see below:
+
+https://github.com/influxdata/telegraf/blob/master/plugins/outputs/influxdb/client/http.go
+
+and
+
+https://blog.cloudflare.com/the-complete-guide-to-golang-net-http-timeouts/#clienttimeouts
 
 ## Influx DB Java implementation status
 
