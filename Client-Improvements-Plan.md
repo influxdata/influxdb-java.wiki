@@ -105,7 +105,7 @@ client has solved this:
 https://node-influx.github.io/class/src/index.js%7EInfluxDB.html
 
 
-# 2. Asynchronous API
+# 2. Asynchronous API [Partially done]
 
 There is a request to provide async API for the client.
 
@@ -115,33 +115,33 @@ This is also related to the error handling problem since we need to signal error
 correctly in the async scenario. 
 We don't want to introduce new API that would be changed after fixing the problem below.
 
-Currently asynchronous processing is available for certain use cases. For example when
-writing data points you have to explicitly enable batching to get async behavior.
+Currently, asynchronous processing is available for certain use cases. For example when
+writing data points you have to explicitly enable batching to get the async behavior.
 
-There was a couple issues reported where users were confused (their fault) and couldn't 
+There was a couple of issues reported where users were confused (their fault) and couldn't 
 recognize that the API can be used asynchronously already.
 
 ## Solution
 
-Provide asynchronous (callback based) method for missing use cases.
+Provide asynchronous (callback-based) method for missing use cases.
 
-# 3. Handling of errors 
+# 3. Handling of errors [Partially done]
 
 The error handling of the library is very basic - it just detects errors based on
 non-2xx error code returned by influx DB. No further analysis of the error information
 contained in the response is performed.
 
 
-## 3.1. Client vs. Server Error distinction
+## 3.1. Client vs. Server Error distinction [Partially done]
 
-There is already a request to make distinction between errors caused by the client
-(http status 4xx) and server failures (http staus 5xx)
+There is already a request to make a distinction between errors caused by the client
+(http status 4xx) and server failures (http status 5xx)
 
 https://github.com/influxdata/influxdb-java/issues/375
 
 ### Solution
 
-As a solution we would implement a hiearchy of exception objects (for example
+As a solution, we would implement a hierarchy of exception objects (for example
 InfluxDBClientException, InfluxDBServerException inheriting from the existing
 InfluxDBException.
 
@@ -151,16 +151,15 @@ error message sent by Influx as the InfluxDBException message property.
 
 ## 3.2. Partial writes
 
-The current client doesn't expect there might be partial writes. The client should get 
-error information only for the data points that failed to be written. This applies
+The current client doesn't expect there might be partial writes. The client should get error information only for the data points that failed to be written. This applies
 when the batching mode is used.
 
 ### Solution
 
-As mentioned in the previous section we would provide additional method on the exception
+As mentioned in the previous section we would provide an additional method on the exception
 object to return information about data point that failed to be written.
 
-## 3.3. Handling of partially completed writes into multi-node cluster
+## 3.3. Handling of partially completed writes into a multi-node cluster
 
 Recently it has been resolved the problem of setting the consistency level setting:
 
@@ -173,9 +172,9 @@ However, there still a problem of propagating the detailed error information to 
 
 There was a request to handle errors during batch writes (and it has been fulfilled), however 
 the solution using BiConsumer interface is not very nice and should be reworked so that it 
-is able to transfer error  information mentioned above.
+is able to transfer error information mentioned above.
 
-Also the user might get notified not only on errors but also when the points were sucessfully written
+Also, the user might get notified not only of errors but also when the points were successfully written
 into influx db.
 
 Related information:
@@ -183,7 +182,7 @@ Related information:
 https://github.com/influxdata/influxdb-java/pull/319
 https://github.com/influxdata/influxdb-java/issues/381
 
-## 3.5. Error signalling for chunked query responses
+## 3.5. Error signaling for chunked query responses
 
 Current interface doesn't force the user to handle/catch errors that happen when evaluating
 chunked query responses.
@@ -193,12 +192,47 @@ The documentation even shows an example where error handling is completely missi
 
 # 4. Cleanup of API write methods
 
-All the improvements above will have impact on the API, especially write methods. Therefore
-we should avoid having too many of them and we want them to behave predictable.
+All the improvements above will have an impact on the API, especially write methods. Therefore
+we should avoid having too many of them and we want them to behave predictably.
 
-Still we would keep the current API available for backward compatibility, perhaps deprecate
-some of the existing methods we we see these are no londer necessary.
+Still, we would keep the current API available for backward compatibility, perhaps deprecate
+some of the existing methods we see these are no longer necessary.
 
 We would also fix the following issue:
 
 https://github.com/influxdata/influxdb-java/issues/378
+
+# 5. Observer publishing pattern
+
+Right now the user has to build and push data points to InfluxDb. In reality, the user is just monitoring some process and instead of forcing him to implement the process if watching for the events, we can do that for him.
+For example:
+
+```java
+@Observable(measurement = "cpu")
+public class Cpu {
+    @Column(name = "time")
+    private Instant time;
+    @Column(name = "host", tag = true)
+    private String hostname;
+    @Column(name = "region", tag = true)
+    private String region;
+    @Column(name = "idle")
+    private Double idle;
+    @Column(name = "happydevop")
+    private Boolean happydevop;
+    @Column(name = "uptimesecs")
+    private Long uptimeSecs;
+    // getters (and setters if you need)
+}
+
+Cpu cpu=new Cpu();
+influxDB.observe(cpu, 1000);
+```
+
+This would log the cpu object into influxdb every 1000ms.
+
+```
+influxDB.observe(cpu, 1000);
+```
+ 
+It would be nice to implement something similar for logging only changes to the cpu object.
