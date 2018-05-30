@@ -235,4 +235,8 @@ This would log the cpu object into influxdb every 1000ms.
 influxDB.observe(cpu, 1000);
 ```
  
-It would be nice to implement something similar for logging only changes to the cpu object.
+It would be nice to implement something similar for logging only changes to the cpu object. It would get even simpler:
+
+```
+influxDB.observe(cpu);
+```
