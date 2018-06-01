@@ -1,11 +1,11 @@
-This is a list of improvements that could form the next major relase of the InfluxDb java client.
+This is a list of improvements that could form the next major release of the InfluxDb java client.
 
 # 1. Serialization of data points to/from java objects
 
 ## 1.1. Nice deserialization API, efficiency
 
 It is a best practice in java world to represent data as objects. The current library
-provides capability to serialize query results to java beans:
+provides the capability to serialize query results to java beans:
 
 ```java
 @Measurement(name = "cpu")
@@ -32,15 +32,11 @@ List<Cpu> cpuList = resultMapper.toPOJO(queryResult, Cpu.class);
 ```
 
    * The API isn't very nice - we don't need InfluxDBResultMapper.
-   * It is not efficient - this will always reinstantiate the whole result as java beans at once
+   * It is not efficient - this will always re-instantiate the whole result as java beans at once
 
 ### Solution
 
-```java
-   Iterator<Cpu> cpus=influxDB.query(new Query("SELECT * FROM cpu", dbName, Cpu.class));
-```
-
-This mechanism works nicely also with chunking. The returned iterator could be also replaced by a lazy initialized List.
+See [here](https://github.com/bednar/influxdb-java/wiki)
 
 ## 1.2. Missing serialization of Java objects to data points
 
@@ -76,6 +72,7 @@ public class Cpu {
 Cpu cpu=new Cpu(new Instant(), 80L, 1L);
 influxDB.write(dbName, rpName, cpu);
 
+See [here](https://github.com/bednar/influxdb-java/wiki)
 ```
 
 ## 1.3. Schema validation
@@ -87,25 +84,23 @@ Point point = Point.measurement("disk")
 					.addField("free", 1.0)
 ```
 
-* If the current approach of writing data points into InfluxDB is used it requires user to be quite
+* If the current approach of writing data points into InfluxDB is used it requires the user to be quite
 careful - first write into a measurement defines data types of its fields. In the example above
-the  'used' field should have been a float, but if submitted as is it will be an integer. The measurement will 
-have to be dropped and recreated to fix this.
+the  'used' field should have been of a float type, but if submitted as is it will be an integer. The measurement will have to be dropped and recreated to fix this.
 
 * Also tag structure is usually defined for a measurement (some fields/ tags are required etc). With this 
-approach it is easy forget about a tag/field.
+approach it is easy to forget about a tag/field.
 
-* It is easy to make a typo when defining field/tag or evean measurement.
+* It is easy to make a typo when defining field/tag or even measurement name.
 
 ### Solution
 
-Allow the user to define a schema for the measurement where each write will have to be compliant with the schema. The javascript
-client has solved this:
+Allow the user to define a schema for the measurement where each write will have to be compliant with the schema. The javascript client has solved this:
 
 https://node-influx.github.io/class/src/index.js%7EInfluxDB.html
 
 
-# 2. Asynchronous API [Partially done]
+# 2. Asynchronous API [Done]
 
 There is a request to provide async API for the client.
 
@@ -132,7 +127,7 @@ non-2xx error code returned by influx DB. No further analysis of the error infor
 contained in the response is performed.
 
 
-## 3.1. Client vs. Server Error distinction [Partially done]
+## 3.1. Client vs. Server Error distinction [Done]
 
 There is already a request to make a distinction between errors caused by the client
 (http status 4xx) and server failures (http status 5xx)
@@ -148,11 +143,9 @@ InfluxDBException.
 Also 4xx status codes we would parse the JSON delivered and provide correct
 error message sent by Influx as the InfluxDBException message property.
 
+## 3.2. Partial writes [Not Done]
 
-## 3.2. Partial writes
-
-The current client doesn't expect there might be partial writes. The client should get error information only for the data points that failed to be written. This applies
-when the batching mode is used.
+The current client doesn't expect there might be partial writes. The client should get error information only for the data points that failed to be written. This applies when the batching mode is used.
 
 ### Solution
 
@@ -182,7 +175,7 @@ Related information:
 https://github.com/influxdata/influxdb-java/pull/319
 https://github.com/influxdata/influxdb-java/issues/381
 
-## 3.5. Error signaling for chunked query responses
+## 3.5. Error signaling for chunked query responses [Not Done]
 
 Current interface doesn't force the user to handle/catch errors that happen when evaluating
 chunked query responses.
@@ -190,53 +183,29 @@ chunked query responses.
 The documentation even shows an example where error handling is completely missing.
 
 
-# 4. Cleanup of API write methods
+# 4. Cleanup of API write methods [Not Done]
 
 All the improvements above will have an impact on the API, especially write methods. Therefore
 we should avoid having too many of them and we want them to behave predictably.
 
 Still, we would keep the current API available for backward compatibility, perhaps deprecate
-some of the existing methods we see these are no longer necessary.
+some of the existing methods we see these are no longer necessary or provide better names for those.
 
 We would also fix the following issue:
 
 https://github.com/influxdata/influxdb-java/issues/378
 
-# 5. Observer publishing pattern
+# 5. Observer publishing pattern [Not Done]
 
-Right now the user has to build and push data points to InfluxDb. In reality, the user is just monitoring some process and instead of forcing him to implement the process if watching for the events, we can do that for him.
-For example:
+Right now the user has to build and push data points to InfluxDb using write methods, he is writing an imperative program to do this. In reality, the user is often just monitoring some process and wants the resulting telemetry to be written into InfluxDB.
 
-```java
-@Observable(measurement = "cpu")
-public class Cpu {
-    @Column(name = "time")
-    private Instant time;
-    @Column(name = "host", tag = true)
-    private String hostname;
-    @Column(name = "region", tag = true)
-    private String region;
-    @Column(name = "idle")
-    private Double idle;
-    @Column(name = "happydevop")
-    private Boolean happydevop;
-    @Column(name = "uptimesecs")
-    private Long uptimeSecs;
-    // getters (and setters if you need)
-}
+This monitoring process might be relatively difficult to implement. Eg. watch for changes, if change doesn't come in a certain interval, write data anyway etc.
 
-Cpu cpu=new Cpu();
-influxDB.observe(cpu, 1000);
-```
+The idea is to let the user declare that he is interested in monitoring something, and provide the imperative code that is watching for data out of the box, together with the java-clien. This would make usage of influxdb-java even easier.
 
-This would log the cpu object into influxdb every 1000ms.
+For API proposals take a look here:
 
-```
-influxDB.observe(cpu, 1000);
-```
- 
-It would be nice to implement something similar for logging only changes to the cpu object. It would get even simpler:
+See [here](https://github.com/bednar/influxdb-java/wiki)
 
-```
-influxDB.observe(cpu);
-```
+We may also consider spring AOP for this kind of functionality.
+
