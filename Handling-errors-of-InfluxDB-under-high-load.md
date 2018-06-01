@@ -97,7 +97,12 @@ https://futurestud.io/tutorials/retrofit-2-customize-network-timeouts
 These timeouts can't be configured right now.
 
 ### No flush interval jittering
+
+It has been implemented in #396
+
 ### No retry on backoff messages
+
+It has been implemented in #410
 
 ## Benchmarking tool implementation status
 
