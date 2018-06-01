@@ -1,6 +1,6 @@
 This is a list of improvements that could form the next major release of the InfluxDb java client.
 
-# 1. Serialization of data points to/from java objects
+# 1. Serialization of data points to/from java objects [Not Done]
 
 ## 1.1. Nice deserialization API, efficiency
 
