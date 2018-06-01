@@ -161,10 +161,10 @@ https://github.com/influxdata/influxdb-java/pull/385
 However, there still a problem of propagating the detailed error information to the client.
 
 
-## 3.4. Batch Processing Issues
+## 3.4. Batch Processing Issues [Not Done]
 
 There was a request to handle errors during batch writes (and it has been fulfilled), however 
-the solution using BiConsumer interface is not very nice and should be reworked so that it 
+the solution using BiConsumer interface might be revised and possibly reworked so that it 
 is able to transfer error information mentioned above.
 
 Also, the user might get notified not only of errors but also when the points were successfully written
