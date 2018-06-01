@@ -152,7 +152,7 @@ The current client doesn't expect there might be partial writes. The client shou
 As mentioned in the previous section we would provide an additional method on the exception
 object to return information about data point that failed to be written.
 
-## 3.3. Handling of partially completed writes into a multi-node cluster
+## 3.3. Handling of partially completed writes into a multi-node cluster [Not Done]
 
 Recently it has been resolved the problem of setting the consistency level setting:
 
