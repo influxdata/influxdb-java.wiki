@@ -209,3 +209,8 @@ See [here](https://github.com/bednar/influxdb-java/wiki)
 
 We may also consider spring AOP for this kind of functionality.
 
+# 6. Message pack [Not Done]
+
+Since Influx 1.4 we should support message pack for query result data transfers. See issue below:
+
+https://github.com/influxdata/influxdb-java/issues/389
