@@ -72,8 +72,8 @@ public class Cpu {
 Cpu cpu=new Cpu(new Instant(), 80L, 1L);
 influxDB.write(dbName, rpName, cpu);
 
-See [here](https://github.com/bednar/influxdb-java/wiki)
 ```
+See [here](https://github.com/bednar/influxdb-java/wiki)
 
 ## 1.3. Schema validation
 
