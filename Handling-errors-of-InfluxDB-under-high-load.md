@@ -96,6 +96,8 @@ Uses default retrofit timeouts:
 https://futurestud.io/tutorials/retrofit-2-customize-network-timeouts
 These timeouts can't be configured right now.
 
+__Hoan : timeout can be configured via OkHttpClient.Builder passed to InfluxDBImpl, as follow__
+
 ### No flush interval jittering
 
 It has been implemented in #396
