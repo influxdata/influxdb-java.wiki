@@ -201,7 +201,7 @@ Right now the user has to build and push data points to InfluxDb using write met
 
 This monitoring process might be relatively difficult to implement. Eg. watch for changes, if change doesn't come in a certain interval, write data anyway etc.
 
-The idea is to let the user declare that he is interested in monitoring something, and provide the imperative code that is watching for data out of the box, together with the java-clien. This would make usage of influxdb-java even easier.
+The idea is to let the user declare that he is interested in monitoring something, and provide the imperative code that is watching for data out of the box, together with the java-client. This would make usage of influxdb-java even easier.
 
 For API proposals take a look here:
 
